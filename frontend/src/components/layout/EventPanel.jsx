@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useEvents } from '../../contexts/EventContext'
 import { eventService } from '../../services'
 
@@ -57,6 +58,7 @@ const navigationMap = {
 
 export default function EventPanel({ onClose }) {
   const { deliveries, unreadCount, fetchDeliveries, markRead, dismiss, markAllRead } = useEvents()
+  const navigate = useNavigate()
   const [filter, setFilter] = useState('all')
   const [expandedId, setExpandedId] = useState(null)
 
@@ -79,7 +81,13 @@ export default function EventPanel({ onClose }) {
   const handleOpen = async (delivery) => {
     await markRead(delivery.deliveryId)
     const targetPath = navigationMap[delivery.eventType] || '/me/requests'
-    window.location.href = targetPath
+    const params = new URLSearchParams()
+    if (delivery.transactionId != null) {
+      params.set('tx', String(delivery.transactionId))
+      params.set('surface', 'overlay')
+    }
+    const query = params.toString()
+    navigate(query ? `${targetPath}?${query}` : targetPath)
     onClose?.()
   }
 

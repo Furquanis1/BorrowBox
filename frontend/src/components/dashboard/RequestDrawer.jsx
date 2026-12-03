@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useId, useState } from 'react'
 import Drawer from '../ui/Drawer'
 import Button from '../ui/Button'
 import Input from '../ui/Input'
@@ -11,12 +11,29 @@ import { requestService, waitlistService } from '../../services'
  *
  * In both modes the borrower states a purpose and a requested duration.
  */
-export default function RequestDrawer({ open, onClose, listing, onSubmitted, mode = 'request' }) {
+export default function RequestDrawer({
+  open,
+  onClose,
+  listing,
+  onSubmitted,
+  mode = 'request',
+  backLabel,
+  onBack,
+}) {
+  const formId = useId().replace(/:/g, '')
   const [purpose, setPurpose] = useState('')
   const [duration, setDuration] = useState(3)
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    setPurpose('')
+    setDuration(3)
+    setNote('')
+    setError('')
+    setBusy(false)
+  }, [listing?.id, mode])
 
   if (!listing) return null
 
@@ -55,8 +72,23 @@ export default function RequestDrawer({ open, onClose, listing, onSubmitted, mod
     : `Request "${listing.title}"`
 
   return (
-    <Drawer open={open} onClose={onClose} title={drawerTitle} className="request-drawer">
-      <form className="request-drawer-form" onSubmit={handleSubmit} noValidate>
+    <Drawer
+      open={open}
+      onClose={onClose}
+      title={drawerTitle}
+      className="request-drawer"
+      backLabel={backLabel}
+      onBack={onBack}
+      footer={
+        <div className="request-drawer-actions">
+          <Button type="submit" form={formId} loading={busy} block className="request-borrow-button">
+            <i className={isWaitlist ? 'bi bi-clock-history' : 'bi bi-send'} aria-hidden="true" />
+            {isWaitlist ? 'Join waitlist' : 'Request Borrow'}
+          </Button>
+        </div>
+      }
+    >
+      <form id={formId} className="request-drawer-form" onSubmit={handleSubmit} noValidate>
         <div className="request-drawer-summary">
           {isWaitlist ? (
             <span className="badge badge-info">
@@ -111,13 +143,6 @@ export default function RequestDrawer({ open, onClose, listing, onSubmitted, mod
             {error}
           </p>
         )}
-
-        <div className="request-drawer-actions">
-          <Button type="submit" loading={busy} block className="request-borrow-button">
-            <i className={isWaitlist ? 'bi bi-clock-history' : 'bi bi-send'} aria-hidden="true" />
-            {isWaitlist ? 'Join waitlist' : 'Request Borrow'}
-          </Button>
-        </div>
       </form>
     </Drawer>
   )

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useApp } from '../../contexts/AppContext'
+import { useWorkspaceDrawer } from '../../hooks/useWorkspaceDrawer'
 import { useAsync } from '../../hooks/useAsync'
 import { requestService, waitlistService } from '../../services'
 import EmptyState from '../../components/ui/EmptyState'
@@ -76,6 +77,7 @@ function TransactionCard({
   onStageHandover,
   onConfirmHandover,
   onConversation,
+  onOpenWorkspace,
 }) {
   const state = transaction.state
   const isMine = role === 'mine'
@@ -178,6 +180,11 @@ function TransactionCard({
         <Button variant="outline" size="sm" onClick={() => onConversation()}>
           <i className="bi bi-chat-dots" aria-hidden="true" />
           {CONVERSATION_LABEL[state] || 'Conversation'}
+        </Button>
+
+        <Button variant="ghost" size="sm" onClick={() => onOpenWorkspace?.()}>
+          <i className="bi bi-diagram-3" aria-hidden="true" />
+          Open workspace
         </Button>
 
         {!isMine && state === 'PENDING' && (
@@ -291,12 +298,19 @@ function WaitlistCard({ entry, busy, onLeave }) {
   )
 }
 
-const EmptyRequests = ({ title, description, icon }) => (
-  <EmptyState icon={icon} title={title} description={description} />
+const EmptyRequests = ({ title, description, icon, stamp = 'Requests ledger' }) => (
+  <EmptyState
+    className="ledger-empty-state"
+    stamp={stamp}
+    icon={icon}
+    title={title}
+    description={description}
+  />
 )
 
 export default function RequestsPage() {
   const { showToast, triggerRefresh } = useApp()
+  const { openTx } = useWorkspaceDrawer()
   const [tab, setTab] = useState('incoming')
   const [page, setPage] = useState(0)
   const [busy, setBusy] = useState(null)
@@ -304,6 +318,7 @@ export default function RequestsPage() {
   const [conversationTarget, setConversationTarget] = useState(null)
   const [searchParams, setSearchParams] = useSearchParams()
   const txParam = searchParams.get('tx')
+  const drawerSurface = searchParams.get('surface')
 
   useEffect(() => {
     setPage(0)
@@ -329,7 +344,9 @@ export default function RequestsPage() {
   }, [setSearchParams])
 
   useEffect(() => {
-    if (!txParam) return
+    // The unified workspace overlay owns `surface=overlay` deep links. Bare
+    // `?tx=` keeps the legacy ConversationDrawer path for direct links/E2E.
+    if (!txParam || drawerSurface === 'overlay') return
 
     const incomingMatch = (incomingState.data || []).find(
       (transaction) => String(transaction.id) === String(txParam)
@@ -354,6 +371,7 @@ export default function RequestsPage() {
     if (!incomingState.loading && !mineState.loading) clearTxParam()
   }, [
     txParam,
+    drawerSurface,
     incomingState.data,
     incomingState.loading,
     mineState.data,
@@ -420,6 +438,7 @@ export default function RequestsPage() {
     return (
       <div className="requests-page request-inbox">
         <EmptyRequests
+          stamp="Ledger unavailable"
           icon="bi-exclamation-triangle"
           title="Could not load requests"
           description={loadError.message}
@@ -471,6 +490,7 @@ export default function RequestsPage() {
       {tab === 'waiting' ? (
         waiting.length === 0 ? (
           <EmptyRequests
+            stamp="Waiting ledger"
             icon="bi-clock-history"
             title="Not waiting on anything"
             description="Join a waitlist from a community Explore page when an item has no available units."
@@ -490,12 +510,14 @@ export default function RequestsPage() {
       ) : requestCards.length === 0 ? (
         tab === 'incoming' ? (
           <EmptyRequests
+            stamp="Incoming ledger"
             icon="bi-inbox"
             title="No incoming requests"
             description="Borrow requests for your assets will show up here."
           />
         ) : (
           <EmptyRequests
+            stamp="Requests ledger"
             icon="bi-send"
             title="No requests yet"
             description="Ask for a listed item from a community Explore page."
@@ -541,6 +563,7 @@ export default function RequestsPage() {
                 run({ key: 'confirmHandover', run: () => requestService.confirmHandover(transaction.id) }, 'Loan started')
               }
               onConversation={() => setConversationTarget(transaction)}
+              onOpenWorkspace={() => openTx(transaction.id)}
             />
           ))}
         </ul>

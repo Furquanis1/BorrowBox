@@ -100,7 +100,9 @@ export default function LandingPage() {
       <section className="landing-hero" aria-labelledby="hero-heading">
         <div className="landing-hero-content">
           <div className="landing-hero-copy">
-            <span className="landing-eyebrow">A QUIETER WAY TO SHARE</span>
+            <span className="landing-eyebrow ledger-stamp ledger-stamp--neutral">
+              A QUIETER WAY TO SHARE
+            </span>
             <h1 id="hero-heading">Manage Borrowing &amp; Lending Simply</h1>
             <p className="landing-subheading">
               BorrowBox is a calm home for peer-to-peer sharing inside close circles of 5 to 500
@@ -132,7 +134,9 @@ export default function LandingPage() {
                 <i />
                 <i />
               </span>
-              <span className="landing-preview-title">CSE Department · Community sharing</span>
+              <span className="landing-preview-title ledger-stamp ledger-stamp--neutral">
+                CSE Department · Community sharing
+              </span>
             </div>
             <div className="landing-preview-body">
               <div className="landing-preview-summary">
@@ -183,7 +187,7 @@ export default function LandingPage() {
       <section className="landing-circle" aria-labelledby="circle-heading">
         <div className="landing-circle-content">
           <div className="landing-circle-copy">
-            <span className="landing-eyebrow">TRUST CIRCLES</span>
+            <span className="landing-eyebrow ledger-stamp ledger-stamp--neutral">TRUST CIRCLES</span>
             <h2 id="circle-heading">Made for the people around you</h2>
             <p className="landing-section-sub">
               A circle can be five friends or five hundred classmates. BorrowBox keeps sharing
@@ -210,6 +214,9 @@ export default function LandingPage() {
               <strong>5–500</strong>
               <span>people</span>
             </div>
+            <span className="landing-circle-stamp ledger-stamp ledger-stamp--neutral">
+              Trusted circle
+            </span>
           </div>
         </div>
       </section>
@@ -257,7 +264,9 @@ export default function LandingPage() {
       {/* Final CTA */}
       <section className="landing-cta" aria-labelledby="cta-heading">
         <div className="landing-cta-card">
-          <span className="landing-eyebrow">YOUR CIRCLE, YOUR RHYTHM</span>
+          <span className="landing-eyebrow ledger-stamp ledger-stamp--neutral">
+            YOUR CIRCLE, YOUR RHYTHM
+          </span>
           <h2 id="cta-heading">Ready to get started?</h2>
           <p className="landing-section-sub">Bring your circle together and open a calmer shared space.</p>
           <Button size="lg" onClick={handleEnter}>

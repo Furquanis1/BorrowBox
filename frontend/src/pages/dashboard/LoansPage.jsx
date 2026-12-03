@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { useAsync } from '../../hooks/useAsync'
+import { useWorkspaceDrawer } from '../../hooks/useWorkspaceDrawer'
 import { useApp } from '../../contexts/AppContext'
 import { useAuth } from '../../contexts/AuthContext'
 import { requestService } from '../../services'
@@ -51,6 +52,7 @@ function LoanCard({
   currentUserId,
   busy,
   onConversation,
+  onOpenWorkspace,
   onConfirmReceipt,
   onStartReturn,
   onCompleteReturn,
@@ -149,6 +151,11 @@ function LoanCard({
           {CONVERSATION_LABEL[state] || 'Conversation'}
         </Button>
 
+        <Button variant="ghost" size="sm" onClick={() => onOpenWorkspace?.()}>
+          <i className="bi bi-diagram-3" aria-hidden="true" />
+          Open workspace
+        </Button>
+
         {canConfirmReceipt && (
           <Button
             variant="primary"
@@ -199,11 +206,13 @@ function LoanCard({
 export default function LoansPage() {
   const { triggerRefresh, showToast } = useApp()
   const { user } = useAuth()
+  const { openTx } = useWorkspaceDrawer()
   const [conversationTarget, setConversationTarget] = useState(null)
   const [busy, setBusy] = useState(null)
   const [page, setPage] = useState(0)
   const [searchParams, setSearchParams] = useSearchParams()
   const txParam = searchParams.get('tx')
+  const drawerSurface = searchParams.get('surface')
   const fetchMine = useCallback(() => requestService.getMine(), [])
   const fetchLended = useCallback(() => requestService.getLendRequests(), [])
   const mineState = useAsync(fetchMine, [])
@@ -229,7 +238,9 @@ export default function LoansPage() {
   }, [setSearchParams])
 
   useEffect(() => {
-    if (!txParam) return
+    // The unified workspace overlay owns `surface=overlay` deep links. Bare
+    // `?tx=` keeps the legacy ConversationDrawer path for direct links/E2E.
+    if (!txParam || drawerSurface === 'overlay') return
 
     const allLoans = [...(mineState.data || []), ...(lendedState.data || [])]
     const match = allLoans.find((transaction) => String(transaction.id) === String(txParam))
@@ -242,6 +253,7 @@ export default function LoansPage() {
     if (!mineState.loading && !lendedState.loading) clearTxParam()
   }, [
     txParam,
+    drawerSurface,
     mineState.data,
     mineState.loading,
     lendedState.data,
@@ -282,6 +294,8 @@ export default function LoansPage() {
     return (
       <div className="active-loans">
         <EmptyState
+          className="ledger-empty-state"
+          stamp="Ledger unavailable"
           icon="bi-exclamation-triangle"
           title="Could not load loans"
           description={loadError.message}
@@ -299,6 +313,8 @@ export default function LoansPage() {
 
       {loans.length === 0 ? (
         <EmptyState
+          className="ledger-empty-state"
+          stamp="Loan ledger"
           icon="bi-clipboard-check"
           title="No loans yet"
           description="Once an approved request moves through handover, your active loans will show up here."
@@ -312,6 +328,7 @@ export default function LoansPage() {
               currentUserId={user?.id}
               busy={busy}
               onConversation={() => setConversationTarget(loan)}
+              onOpenWorkspace={() => openTx(loan.id)}
               onConfirmReceipt={() =>
                 runAction(
                   `receipt:${loan.id}`,

@@ -56,6 +56,8 @@ export default function InventoryPage() {
     return (
       <div className="inventory-manager">
         <EmptyState
+          className="ledger-empty-state"
+          stamp="Ledger unavailable"
           icon="bi-exclamation-triangle"
           title="Could not load your inventory"
           description={error.message}
@@ -78,6 +80,8 @@ export default function InventoryPage() {
           <p>Everything you own, and the communities you share it with.</p>
         </header>
         <EmptyState
+          className="ledger-empty-state"
+          stamp="Workshop shelf empty"
           icon="bi-box"
           title="Your inventory is empty"
           description="Add an item to start sharing it across your communities."

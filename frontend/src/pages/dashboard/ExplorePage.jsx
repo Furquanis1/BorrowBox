@@ -1,14 +1,14 @@
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { useCommunity } from '../../contexts/CommunityContext'
 import { useApp } from '../../contexts/AppContext'
 import { useAsync } from '../../hooks/useAsync'
+import { useWorkspaceDrawer } from '../../hooks/useWorkspaceDrawer'
 import { listingService, assetService } from '../../services'
 import EmptyState from '../../components/ui/EmptyState'
 import Spinner from '../../components/ui/Spinner'
 import Button from '../../components/ui/Button'
 import ListingRowList from '../../components/dashboard/ListingRowList'
-import RequestDrawer from '../../components/dashboard/RequestDrawer'
 import CommunityBrowseControls from '../../components/common/CommunityBrowseControls'
 import Pagination from '../../components/Pagination'
 import {
@@ -22,10 +22,9 @@ const PAGE_SIZE = 9
 export default function ExplorePage() {
   const { communityId } = useParams()
   const { communities } = useCommunity()
-  const { showToast, triggerRefresh } = useApp()
+  const { refreshTrigger } = useApp()
+  const { openItem } = useWorkspaceDrawer()
   const community = communities.find((c) => String(c.id) === String(communityId)) || null
-  const [requestListing, setRequestListing] = useState(null)
-  const [waitlistListing, setWaitlistListing] = useState(null)
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('All')
   const [page, setPage] = useState(0)
@@ -36,12 +35,26 @@ export default function ExplorePage() {
   }, [community?.id])
 
   const fetchMyAssetIds = useCallback(async () => {
-    const assets = await assetService.listAssets()
-    return assets.map((asset) => Number(asset.id))
+    try {
+      const assets = await assetService.listAssets()
+      return assets.map((asset) => Number(asset.id))
+    } catch {
+      // Ownership only tailors the catalog action. If it cannot be resolved,
+      // fall back to treating listings as requestable instead of hiding every
+      // borrow/waitlist control on the page.
+      return []
+    }
   }, [])
 
   const { data: listings, loading, error, reload, retry } = useAsync(fetchListings, [community?.id])
   const { data: myAssetIds } = useAsync(fetchMyAssetIds, [])
+
+  // The catalog drawer submits through the shared workspace overlay, so a
+  // successful borrow/waitlist action signals refresh through AppContext.
+  useEffect(() => {
+    if (refreshTrigger > 0) reload().catch(() => null)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshTrigger])
 
   const visibleListings = useMemo(
     () =>
@@ -57,29 +70,7 @@ export default function ExplorePage() {
 
   if (!community) return null
 
-  const handleRequested = async () => {
-    setRequestListing(null)
-    showToast('Request sent. The owner will see it in their lend requests.')
-    triggerRefresh()
-    try {
-      await reload()
-    } catch (err) {
-      showToast(err?.message || 'Failed to refresh listings', 'error')
-    }
-  }
-
-  const handleWaitlistJoined = async (joined) => {
-    setWaitlistListing(null)
-    showToast(
-      `You are #${joined.position} in the waitlist. You'll be promoted when a unit is released.`
-    )
-    triggerRefresh()
-    try {
-      await reload()
-    } catch (err) {
-      showToast(err?.message || 'Failed to refresh listings', 'error')
-    }
-  }
+  const openListing = (listing) => openItem(listing.assetId ?? listing.id)
 
   return (
     <div className="explore-dashboard">
@@ -87,6 +78,8 @@ export default function ExplorePage() {
         <Spinner />
       ) : error ? (
         <EmptyState
+          className="ledger-empty-state"
+          stamp="Ledger unavailable"
           icon="bi-exclamation-triangle"
           title="Could not load listings"
           description={error.message}
@@ -115,22 +108,38 @@ export default function ExplorePage() {
 
           {listings.length === 0 ? (
             <EmptyState
+              className="ledger-empty-state"
+              stamp="Catalog quiet"
               icon="bi-boxes"
               title="No items listed yet"
               description="Items offered in this community will show up here."
             />
           ) : visibleListings.length === 0 ? (
             <EmptyState
+              className="ledger-empty-state"
+              stamp="No ledger matches"
               icon="bi-search"
               title="No matching items"
               description="Try a different search or category."
+              action={
+                <Button
+                  variant="link"
+                  onClick={() => {
+                    setQuery('')
+                    setCategory('All')
+                    setPage(0)
+                  }}
+                >
+                  Clear filters
+                </Button>
+              }
             />
           ) : (
             <ListingRowList
               listings={pagedListings}
               myAssetIds={myAssetIds}
-              onRequest={(listing) => setRequestListing(listing)}
-              onJoinWaitlist={(listing) => setWaitlistListing(listing)}
+              onRequest={openListing}
+              onJoinWaitlist={openListing}
             />
           )}
 
@@ -145,22 +154,6 @@ export default function ExplorePage() {
           )}
         </section>
       )}
-
-      <RequestDrawer
-        open={!!requestListing}
-        onClose={() => setRequestListing(null)}
-        listing={requestListing}
-        onSubmitted={handleRequested}
-        mode="request"
-      />
-
-      <RequestDrawer
-        open={!!waitlistListing}
-        onClose={() => setWaitlistListing(null)}
-        listing={waitlistListing}
-        onSubmitted={handleWaitlistJoined}
-        mode="waitlist"
-      />
     </div>
   )
 }

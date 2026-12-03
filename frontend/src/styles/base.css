@@ -32,8 +32,13 @@ body {
   font-size: 16px;
   font-weight: 400;
   line-height: 1.5;
-  color: var(--ink);
-  background-color: var(--bg);
+  color: var(--ink-primary);
+  /* Base canvas only: pre-baked 64x64 tileable grain, ~3% alpha.
+     Never applied to scrolling cards, drawers or modals. */
+  background-color: var(--bg-canvas);
+  background-image: var(--canvas-grain);
+  background-repeat: repeat;
+  background-attachment: scroll;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -45,8 +50,8 @@ h4,
 h5,
 h6 {
   margin: 0;
-  color: var(--ink-strong);
-  font-family: var(--font-sans);
+  color: var(--ink-primary);
+  font-family: var(--font-display);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -86,8 +91,17 @@ time,
 .event-panel-row-time,
 .community-header-meta,
 .explore-listing-row-meta,
-.transaction-card-note {
+.transaction-card-note,
+.tabular-data {
   font-variant-numeric: tabular-nums;
+}
+
+/* Unit counts, due-date countdowns, reputation deltas, audit IDs. */
+.tabular-data {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+  letter-spacing: -0.01em;
 }
 
 a {
@@ -121,13 +135,13 @@ textarea {
 }
 
 ::selection {
-  background: var(--teal-100);
-  color: var(--ink-strong);
+  background: var(--sage-soft);
+  color: var(--ink-forest);
 }
 
 /* Global focus-visible (consistent across surfaces) */
 :focus-visible {
-  outline: 2px solid var(--teal-600);
+  outline: 2px solid var(--ink-primary);
   outline-offset: 2px;
   border-radius: 2px;
 }
@@ -167,14 +181,46 @@ textarea {
   border: 0;
 }
 
-/* Respect reduced-motion preferences */
+/* =========================================================
+   Motion safeguards
+   Reduced-motion users and Cypress runs both land on the final,
+   visible state immediately — slide-over drawers cannot flake
+   cy.should('be.visible'). The cypress-testing class is toggled
+   on <html> in src/main.jsx when window.Cypress is present.
+   ========================================================= */
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
+    animation: none !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     scroll-behavior: auto !important;
   }
+}
+
+html.cypress-testing {
+  scroll-behavior: auto !important;
+}
+
+html.cypress-testing *,
+html.cypress-testing *::before,
+html.cypress-testing *::after {
+  animation: none !important;
+  animation-duration: 0s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+  scroll-behavior: auto !important;
 }

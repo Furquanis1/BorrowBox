@@ -3,6 +3,7 @@ import { Outlet } from 'react-router-dom'
 import SkipLink from './SkipLink'
 import DesktopSideRail from './DesktopSideRail'
 import EventEnvelopeController from './EventEnvelope'
+import WorkspaceOverlayDrawer from './WorkspaceOverlayDrawer'
 
 export default function AppShell() {
   return (
@@ -22,6 +23,7 @@ export default function AppShell() {
       </div>
 
       <EventEnvelopeController />
+      <WorkspaceOverlayDrawer scope="me" />
     </div>
   )
 }

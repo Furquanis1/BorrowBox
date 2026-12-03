@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NavLink, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../contexts/AuthContext'
 import { useCommunity } from '../../contexts/CommunityContext'
@@ -15,6 +15,17 @@ const MEMBERSHIP_LABELS = {
   REJECTED: 'Not a member',
 }
 
+// Mirrors the request-stage types already used by NotificationBell so the
+// rail counter reflects real unread request activity from EventContext.
+const REQUEST_EVENT_TYPES = new Set([
+  'REQUEST_CREATED',
+  'REQUEST_COUNTERED',
+  'LOAN_APPROVED',
+  'LOAN_REJECTED',
+  'LOAN_CANCELLED',
+  'HANDOVER_SCHEDULED',
+])
+
 const PRIMARY_LINKS = [
   { to: '/dashboard', label: 'Dashboard', icon: 'bi-speedometer2', end: true },
   { to: '/me/inventory', label: 'Inventory', icon: 'bi-box' },
@@ -25,7 +36,13 @@ const PRIMARY_LINKS = [
 export default function DesktopSideRail() {
   const { user, signOut } = useAuth()
   const { communities, membershipById, rememberCommunity } = useCommunity()
-  const { unreadCount } = useEvents()
+  const { unreadCount, deliveries } = useEvents()
+  const unreadRequestCount = useMemo(
+    () => deliveries.filter(
+      (delivery) => delivery.status === 'UNREAD' && REQUEST_EVENT_TYPES.has(delivery.type),
+    ).length,
+    [deliveries],
+  )
   const navigate = useNavigate()
   const [menuOpen, setMenuOpen] = useState(false)
   const [menuTab, setMenuTab] = useState('main')
@@ -91,6 +108,11 @@ export default function DesktopSideRail() {
               >
                 <i className={`bi ${icon}`} aria-hidden="true" />
                 <span>{label}</span>
+                {label === 'Requests' && unreadRequestCount > 0 && (
+                  <span className="rail-link-counter tabular-data" aria-hidden="true">
+                    {unreadRequestCount > 9 ? '9+' : unreadRequestCount}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -173,7 +195,7 @@ export default function DesktopSideRail() {
               <span className="rail-profile-photo">
                 <Avatar name={user?.fullName} size="sm" />
                 {unreadCount > 0 && (
-                  <span className="rail-profile-badge" aria-hidden="true">
+                  <span className="rail-profile-badge tabular-data" aria-hidden="true">
                     {unreadCount > 9 ? '9+' : unreadCount}
                   </span>
                 )}

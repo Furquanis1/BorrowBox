@@ -1,8 +1,11 @@
 import React from 'react'
 
-export default function EmptyState({ icon, title, description, action, className = '' }) {
+export default function EmptyState({ icon, title, description, action, stamp, className = '' }) {
   return (
     <div className={`empty-state ${className}`.trim()}>
+      {stamp && (
+        <span className="empty-state-stamp ledger-stamp ledger-stamp--neutral">{stamp}</span>
+      )}
       {icon && (
         <span className="empty-state-icon" aria-hidden="true">
           <i className={`bi ${icon}`} />

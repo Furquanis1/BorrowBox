@@ -47,7 +47,15 @@ function notificationTarget(notification) {
       ? '/me/loans'
       : null
   if (!base) return null
-  return `${base}${notification.transactionId != null ? `?tx=${notification.transactionId}` : ''}`
+  if (notification.transactionId == null) return base
+
+  // Unified workspace drawer: the explicit surface marker keeps bare `?tx=`
+  // reserved for the legacy ConversationDrawer direct-link fallback.
+  const params = new URLSearchParams({
+    tx: String(notification.transactionId),
+    surface: 'overlay',
+  })
+  return `${base}?${params.toString()}`
 }
 
 export default function NotificationBell() {
@@ -161,7 +169,7 @@ export default function NotificationBell() {
       >
         <i className={`bi bi-${unreadCount > 0 ? 'bell-fill' : 'bell'}`} aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="notification-badge" aria-label={unreadCount + ' unread notifications'}>
+          <span className="notification-badge tabular-data" aria-label={unreadCount + ' unread notifications'}>
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -171,7 +179,7 @@ export default function NotificationBell() {
         <div className="notification-dropdown" onClick={(e) => e.stopPropagation()}>
           <div className="notification-dropdown-header">
             <h3>Notifications</h3>
-            <span className="notification-badge">{unreadCount} unread</span>
+            <span className="notification-badge tabular-data">{unreadCount} unread</span>
           </div>
 
           {loading ? (

@@ -30,7 +30,10 @@ export default function SignUpPage() {
           <i className="bi bi-box-seam auth-logo-icon" aria-hidden="true" />
           BorrowBox
         </div>
-        <div className="auth-kicker">Join a circle of people you trust</div>
+        <span className="auth-trust-stamp ledger-stamp ledger-stamp--sage">Circle verified</span>
+        <div className="auth-kicker ledger-stamp ledger-stamp--neutral">
+          Join a circle of people you trust
+        </div>
         <h2 className="auth-title">Create Your Account</h2>
         <p className="auth-subtitle">Join your community and start sharing</p>
 

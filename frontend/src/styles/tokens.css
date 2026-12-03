@@ -1,80 +1,138 @@
 /* =========================================================
    BorrowBox Design Tokens
-   Phase 3 — visual foundation (restrained teal, warm calm)
+   Phase 1 — tactile workshop / neighborhood ledger
+
+   Semantic tokens are declared first. Every pre-existing custom
+   property name is kept below as a backward-compatible alias, so
+   older components and inline styles keep resolving without any
+   DOM or component changes.
    ========================================================= */
 
 :root {
-  /* Typography */
-  --font-sans: 'Instrument Sans', sans-serif;
-  --font-display: 'DM Serif Display', Georgia, serif;
+  /* ---------------------------------------------------------
+     Typography — two webfont families + local-first monospace
+     (fonts are requested with display=swap from index.html)
+     --------------------------------------------------------- */
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Surfaces */
-  --bg: #f5f6f7;
-  --surface: #ffffff;
-  --surface-1: #ffffff;
-  --surface-2: #eef2f0;
-  --surface-3: #e6eae7;
-  --row-hover: #fbfdfc;
+  /* ---------------------------------------------------------
+     Contrast-safe tactile surfaces — warm stone / paper stack
+     --------------------------------------------------------- */
+  --bg-canvas: #EDEADE;
+  --bg-recessed: #E5E0D3;
+  --bg-surface: #F7F5EE;
+  --bg-surface-hover: #F0ECE0;
 
-  /* Ink / text */
-  --ink-strong: #212529;
-  --ink: #19241e;
-  --ink-muted: #5c6b64;
-  --ink-faint: #8b9891;
+  /* ---------------------------------------------------------
+     Architectural borders & restrained elevation
+     --------------------------------------------------------- */
+  --border-subtle: rgba(24, 32, 28, 0.14);
+  --border-strong: rgba(24, 32, 28, 0.28);
+  --shadow-card: 0 1px 0 var(--border-subtle), 0 2px 6px rgba(24, 32, 28, 0.06);
+  --shadow-drawer: -1px 0 0 var(--border-strong), -12px 0 24px rgba(24, 32, 28, 0.12);
+
+  /* ---------------------------------------------------------
+     Ink — all values verified at >= 4.5:1 on the stone surfaces
+     --------------------------------------------------------- */
+  --ink-primary: #18201C;
+  --ink-secondary: #434E48;
+  --ink-muted: #5A655F;
   --ink-inverse: #ffffff;
+  --ink-forest: #1E3522;
 
-  /* Lines */
-  --line: #e2e7e3;
-  --line-soft: #ecefed;
-  --line-strong: #c7d0ca;
+  /* Sage is fill/border-only. Pair it with --ink-forest for text. */
+  --sage: #9CAF88;
+  --sage-soft: rgba(156, 175, 136, 0.18);
+  --sage-border: rgba(156, 175, 136, 0.42);
 
-  /* Brand / primary — stark dark charcoal */
-  --brand: #212529;
-  --brand-hover: #343a40;
-  --brand-soft: #e9ecef;
-  --brand-tint: #f5f6f7;
+  /* Terracotta / amber status stamp (5.68:1 on --bg-surface). */
+  --ink-terracotta: #9E472A;
+  --bg-terracotta-soft: rgba(158, 71, 42, 0.11);
+  --border-terracotta: rgba(158, 71, 42, 0.28);
+
+  /* ---------------------------------------------------------
+     Skeleton / shimmer — blends into stone, never pure white
+     --------------------------------------------------------- */
+  --skeleton-base: #E2DDD0;
+  --skeleton-highlight: #F2EFE6;
+
+  /* Pre-baked 64x64 tileable grain (~3% alpha, RGBA PNG).
+     Applied to the base canvas/shell only — never to scrolling
+     cards, drawers or modals. No SVG filters at runtime. */
+  --canvas-grain: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAADpUlEQVR42s1bSW7kMAw0IG5P6EMO+f8rBwMkgOGWJS5Fpw+NDLzIFJdiieQcr++v4/X9pT9////s9O/zb7y+v+jm3vX6bA29efd6XW6eOxbf8L7ztobnIXZs2PPTzZoa2BAv7oWUcV6QHNZabV6cQtpGqJG8lzJQxYq2sUTFWyho9cMpy9vzHrfxupQUlHndxDg9E93YiCjf41YE0PZVOHK6dRbcZvJbFASzm4yExQ5gBRA6UAzwAJMEAesaEjy5TgC5IAqgBZprUAgLeo8mPIOQCjCnoLSIZSuEkRSyyq1BkGCjBavoRAGSWPt4CgMi7ujZiE2sZElvKytgdGkb/GMkExTHYtLpihOhGWBh3WHa+UHZuKY14gOh05vzHfIIeba8gXi9hzeMTSbQgDzSRYQ4mOd1sckxeV9B4XRHtPjoRNgAr9c/AMqwB3BCaPmD7ECZNEiBAgY3WYlPYSCN3jbOfw+gW6LceNxYlS9GsaKHUCQEGIwNkkhrWV5gnhAYP0LxZvPmLDboh7PIMQNBS+R6DXyMFy6pwe9RsSCjnixASfrqdW0Ds0rKvIdC1rvmigI5hD1xHJYGYoQSfgCNJR4mmM37o4nIcAcjjXyIQByAH6LeLgVHLMkNR18ChpygKkJV8iGdh5dAuWz1rs0UIM6+H4EOJqOoIEG08TpjTYtAJUkOwZuy3lsIUMCdR6FdjjzVcUApdqk6vYGgNRYerAkD4EQI+WELYIM0HKsNmQUyAKdNGCEN3sKzuNaEu5qj7Z0dgNqB5HB61lSu2cJ0GWR4qvYnheclkKbfQFCcLkoPUVa6aZBePWPVn9QKBngaFPpzvTIPiMAHq66DLmHtCIoAPINuGCFnMkLL3E3TehZ4n70Ygmg1zT6uH0qx35RTQWsBW10C1w01O3zVigarPZRMa5LkHWNSZdYqFVbH8HI1t/MH1BCme/IuojeVHALGrTwArr8ZhD0Y4BFofEAXKHKwkrsQ6BbSHpoLkGjlqTMFDWBjlbrSZRVormMn9EDxQ4F0WFez+gY6c5Ozn6eJ+49NinLwHnJYggMeMxweYRkqjKanBIh1BrTizPtxAiqja/SGM236iLsjDzkMqCmuutBSxYBIm1wK5EgBfIIryvNMcEarPAqo5HQPaW2nxSkQz3epSpNpdDWwFcENOp0eGdkXsEb6TKvJ7qd4wCpF2QMUtutILBN5CDW5hfpP15m+v1Ro9m+86Cb+JRnLoyCcgE6DS+X/A0xHS+2nAJ+wAAAAAElFTkSuQmCC");
+
+  /* =========================================================
+     BACKWARD-COMPATIBLE ALIASES
+     Legacy names below now resolve to the semantic tokens above.
+     ========================================================= */
+
+  /* Legacy surfaces */
+  --bg: var(--bg-canvas);
+  --surface: var(--bg-surface);
+  --surface-1: var(--bg-surface);
+  --surface-2: var(--bg-surface-hover);
+  --surface-3: var(--bg-recessed);
+  --row-hover: var(--bg-surface-hover);
+
+  /* Legacy ink */
+  --ink-strong: var(--ink-primary);
+  --ink: var(--ink-primary);
+  --ink-faint: var(--ink-muted);
+
+  /* Legacy lines */
+  --line: var(--border-subtle);
+  --line-soft: var(--border-subtle);
+  --line-strong: var(--border-strong);
+
+  /* Legacy brand / primary */
+  --brand: var(--ink-primary);
+  --brand-hover: var(--ink-secondary);
+  --brand-soft: var(--bg-recessed);
+  --brand-tint: var(--bg-canvas);
   --primary: var(--brand);
   --primary-hover: var(--brand-hover);
 
-  /* Primary accent ramp (now charcoal, no teal cast) */
-  --teal-700: #212529;
-  --teal-600: #212529;
-  --teal-500: #343a40;
-  --teal-300: #8c9297;
-  --teal-100: #e9ecef;
-  --teal-50: #f5f6f7;
+  /* Legacy teal ramp — now forest ink / soft sage ledger tones */
+  --teal-700: var(--ink-primary);
+  --teal-600: var(--ink-primary);
+  --teal-500: var(--ink-secondary);
+  --teal-300: var(--ink-muted);
+  --teal-100: var(--sage-soft);
+  --teal-50: var(--bg-surface-hover);
 
-  /* Amber (attention / pending) */
-  --amber-800: #7a4a10;
-  --amber-600: #b45309;
-  --amber-100: #fdf2de;
-  --amber-border: #eed7ae;
+  /* Legacy amber — now contrast-safe terracotta stamp tokens */
+  --amber-800: var(--ink-terracotta);
+  --amber-600: var(--ink-terracotta);
+  --amber-100: var(--bg-terracotta-soft);
+  --amber-border: var(--border-terracotta);
 
-  /* Status */
-  --success: #1e7f4d;
-  --success-bg: #e7f6ec;
-  --success-border: #c0e2ca;
-  --danger: #b3342d;
-  --danger-bg: #fbecea;
-  --danger-border: #ecc5c0;
+  /* Legacy status */
+  --success: var(--ink-forest);
+  --success-bg: var(--sage-soft);
+  --success-border: var(--sage-border);
+  --danger: var(--ink-terracotta);
+  --danger-bg: var(--bg-terracotta-soft);
+  --danger-border: var(--border-terracotta);
   --info: #25698c;
   --info-bg: #e8f3fa;
   --info-border: #c4e0ee;
 
-  /* Radius */
+  /* Radius (unchanged) */
   --r-sm: 4px;
   --r-md: 6px;
   --r-lg: 8px;
   --r-xl: 12px;
   --r-pill: 999px;
 
-  /* Elevation (crisp, near-flat; overlays only) */
-  --shadow-sm: 0 1px 2px rgba(16, 26, 21, 0.04);
-  --shadow-md: 0 4px 12px rgba(16, 26, 21, 0.07);
-  --shadow-lg: 0 12px 32px rgba(16, 26, 21, 0.1);
-  --shadow-teal: 0 1px 2px rgba(16, 26, 21, 0.06);
+  /* Legacy elevation aliases — crisp, never generic blur */
+  --shadow-sm: var(--shadow-card);
+  --shadow-md: var(--shadow-card);
+  --shadow-lg: 0 1px 0 var(--border-subtle), 0 8px 20px rgba(24, 32, 28, 0.1);
+  --shadow-teal: var(--shadow-card);
 
-  /* Spacing */
+  /* Spacing (unchanged) */
   --sp-1: 4px;
   --sp-2: 8px;
   --sp-3: 12px;
@@ -85,12 +143,12 @@
   --sp-8: 40px;
   --sp-9: 48px;
 
-  /* Motion */
+  /* Motion (unchanged) */
   --dur-fast: 140ms;
   --dur-base: 200ms;
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 
-  /* Layout */
+  /* Layout (unchanged) */
   --header-h: 68px;
   --panel-w: 272px;
   --content-max: 1200px;
