@@ -34,7 +34,7 @@ The completed V2 product includes:
 - **Append-only reputation** — community-scoped reputation events derived from completed loans and dispute outcomes, with idempotent ledger rows.
 - **Manager workspace** — upgraded dashboards, membership review, flags, rules, dispute queues, and health/utilization breakdowns.
 - **Derived trust profile** — on-time, late, completed, and dispute metrics computed from the immutable event ledger.
-- **TripGlide-inspired UI** — calm editorial styling, focused cards and rails, and clear status/notification states across the product.
+- **Workshop-ledger tactile UI** — calm editorial styling, focused cards and rails, and clear status/notification states across the product.
 
 ### Validation status
 
@@ -54,7 +54,7 @@ The completed V2 product includes:
 | Backend API | Java 21, Spring Boot 3.5, Spring Security, Spring Data JPA, Hibernate, Maven |
 | Database | MySQL 8.0, HikariCP, JPA Specifications |
 | Authentication | HttpOnly JWT cookies, BCrypt password hashing |
-| Frontend | React 18, Vite 5, React Router, TripGlide-inspired editorial UI with a custom CSS design system |
+| Frontend | React 18, Vite 5, React Router, Warm-stone workshop-ledger UI, URL-synced workspace drawers, and custom CSS design system |
 | API docs | Springdoc OpenAPI 3 / Swagger UI |
 | DevOps | Multi-stage Docker builds, Docker Compose, Nginx |
 | Testing | JUnit 5, Mockito, MockMvc, Cypress 15 |
@@ -98,7 +98,7 @@ export MYSQL_ROOT_PASSWORD="$(sed -n 's/^MYSQL_ROOT_PASSWORD=//p' .borrowbox-dem
 export BORROWBOX_APP_DB_PASSWORD="$(sed -n 's/^BORROWBOX_APP_DB_PASSWORD=//p' .borrowbox-demo-credentials)"
 export BORROWBOX_E2E_DB_PASSWORD="$(sed -n 's/^BORROWBOX_E2E_DB_PASSWORD=//p' .borrowbox-demo-credentials)"
 export BORROWBOX_SEED_PASSWORD="$(sed -n 's/^BORROWBOX_SEED_PASSWORD=//p' .borrowbox-demo-credentials)"
-export APP_JWT_SECRET="<generate-your-own-secret>"
+export APP_JWT_SECRET="<base64-encoded-32-byte-secret>"
 export BORROWBOX_SEED_ENABLED=true
 
 docker compose up -d --build
