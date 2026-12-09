@@ -137,7 +137,7 @@ jobs:
         run: |
           export CYPRESS_DB_PASSWORD="$BORROWBOX_E2E_DB_PASSWORD"
           export CYPRESS_SEED_PASSWORD="$BORROWBOX_SEED_PASSWORD"
-          npx cypress run --headless --browser chrome
+          npx cypress run --headless --browser electron
 
       - name: Upload Cypress Screenshots on Failure
         if: failure()
